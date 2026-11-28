@@ -9,10 +9,6 @@ const LENTS = [
   'tests/app/anglais.test.ts',
   'tests/app/cablage.test.ts',
   'tests/app/note.test.ts',
-  'tests/domains/interaction.test.ts',
-  'tests/domains/utilization.test.ts',
-  'tests/domains/verify-section.test.ts',
-  'tests/solvers/uls-biaxial.test.ts',
 ];
 
 export default defineConfig(({ mode }) => ({

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseModel } from '../../src/persistence/parse';
 import { FORMAT_VERSION } from '../../src/persistence/model-format';
 import { resolveModel } from '../../src/persistence/resolve';
-import { verifyBiaxial } from '../../src/solvers/uls-biaxial';
+import { verifyBiaxial } from '../../src/index';
 
 /**
  * Temoin de stabilite du format. Ce fichier est ecrit une fois et n'est

@@ -2,6 +2,8 @@
 
 Noyau de calcul TypeScript pour la vérification de sections en béton armé à l'état limite ultime selon l'Eurocode 2 (EN 1992-1-1). Calcul entièrement local, sans dépendance d'exécution : le noyau ne touche ni au DOM ni au réseau, et peut être consommé par n'importe quelle interface.
 
+> **Depuis la v0.5.0, le moteur vit dans [beton-ec2](https://github.com/henri421/beton-ec2)**, le moteur béton commun de la suite. section-uls le réexporte tel quel et ne garde que son interface et son format de sauvegarde (`src/persistence/`). Les nouveaux outils importent `beton-ec2` directement.
+
 ## Application
 
 Une interface web permet de saisir une section, de la voir dessinée avec ses armatures et son axe neutre oblique, d'obtenir le verdict de vérification, et d'enregistrer son travail.

@@ -2,22 +2,22 @@ import { describe, it, expect } from 'vitest';
 import { resolveModel } from '../../src/persistence/resolve';
 import { FORMAT_VERSION, ENGINE_VERSION } from '../../src/persistence/model-format';
 import type { SectionModel } from '../../src/persistence/model-format';
-import { verifyBiaxial } from '../../src/solvers/uls-biaxial';
-import { sectionCurvature } from '../../src/service/curvature';
-import { verifyShear } from '../../src/shear/verify-shear';
-import { verifyDetailing } from '../../src/detailing/verify-detailing';
-import { minimumRestraintArea } from '../../src/detailing/restraint';
+import { verifyBiaxial } from '../../src/index';
+import { sectionCurvature } from '../../src/index';
+import { verifyShear } from '../../src/index';
+import { verifyDetailing } from '../../src/index';
+import { minimumRestraintArea } from '../../src/index';
 import {
   meyerRestraintReinforcement,
   facteurContraintesPropres,
-} from '../../src/detailing/meyer-restraint';
-import { rectangularSection } from '../../src/geometry/rectangle';
-import { polygonSection } from '../../src/geometry/polygon';
-import { circularSection, circularRebarCage } from '../../src/geometry/circle';
-import { rectangularRebarLayout, rebarRow } from '../../src/geometry/rebar-layout';
-import { createConcrete } from '../../src/model/concrete';
-import { createSteel } from '../../src/model/steel';
-import { ec2Recommended } from '../../src/norms/ec2-recommended';
+} from '../../src/index';
+import { rectangularSection } from '../../src/index';
+import { polygonSection } from '../../src/index';
+import { circularSection, circularRebarCage } from '../../src/index';
+import { rectangularRebarLayout, rebarRow } from '../../src/index';
+import { createConcrete } from '../../src/index';
+import { createSteel } from '../../src/index';
+import { ec2Recommended } from '../../src/index';
 
 const profile = ec2Recommended();
 const concrete = createConcrete(25, profile);

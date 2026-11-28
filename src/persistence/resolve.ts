@@ -3,22 +3,22 @@ import type {
   RestraintReferentialModel,
   CrackingModeModel,
 } from './model-format';
-import type { Section, RebarLayer, Action } from '../model/section';
-import type { NormProfile } from '../model/norm-profile';
-import type { ConcreteMaterial } from '../model/concrete';
-import type { SteelMaterial } from '../model/steel';
-import type { BiaxialAction } from '../solvers/uls-biaxial';
-import type { ShearAction } from '../shear/verify-shear';
-import type { ShearReinforcement } from '../shear/shear-with-links';
-import type { ElementType } from '../detailing/longitudinal';
-import type { RestraintType, RestraintOptions } from '../detailing/restraint';
-import type { MeyerParams } from '../detailing/meyer-restraint';
-import { createConcrete } from '../model/concrete';
-import { createSteel } from '../model/steel';
-import { rectangularSection } from '../geometry/rectangle';
-import { polygonSection } from '../geometry/polygon';
-import { circularSection, circularRebarCage } from '../geometry/circle';
-import { rectangularRebarLayout, rebarRow } from '../geometry/rebar-layout';
+import type { Section, RebarLayer, Action } from 'beton-ec2';
+import type { NormProfile } from 'beton-ec2';
+import type { ConcreteMaterial } from 'beton-ec2';
+import type { SteelMaterial } from 'beton-ec2';
+import type { BiaxialAction } from 'beton-ec2';
+import type { ShearAction } from 'beton-ec2';
+import type { ShearReinforcement } from 'beton-ec2';
+import type { ElementType } from 'beton-ec2';
+import type { RestraintType, RestraintOptions } from 'beton-ec2';
+import type { MeyerParams } from 'beton-ec2';
+import { createConcrete } from 'beton-ec2';
+import { createSteel } from 'beton-ec2';
+import { rectangularSection } from 'beton-ec2';
+import { polygonSection } from 'beton-ec2';
+import { circularSection, circularRebarCage } from 'beton-ec2';
+import { rectangularRebarLayout, rebarRow } from 'beton-ec2';
 
 /**
  * Sollicitations de service resolues, sous la forme `Action` (`{N, M}`) du
