@@ -54,6 +54,14 @@ constructives) restent **distincts**. Une vérification sans objet est déclaré
   « non applicable sans annexe nationale » (`avertissement2eGeneration`).
 - Chaque outil sort une **note de calcul** (`aedificium-ui`, `noteHtml`) dont
   le cartouche porte la version de l'outil et son commit.
+- **Un moteur par domaine, une vérification codée une seule fois.** Les
+  vérifications de section en béton armé (matériaux, flexion composée,
+  tranchant, ELS, minimums) viennent de `beton-ec2`, celles de l'acier de
+  `sections-ec3`, la géotechnique de `sol-ec7`. Un outil qui a besoin d'une
+  formule absente du moteur l'ajoute au moteur (avec ses tests), puis
+  l'importe ; il ne la recode pas chez lui. Les vérifications locales
+  (poinçonnement, ancrages, interface) sont des moteurs à part qui importent
+  les matériaux du moteur de leur domaine.
 
 ## Tests
 
