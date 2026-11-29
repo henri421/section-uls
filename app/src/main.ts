@@ -25,6 +25,7 @@ import {
   lireFichier,
 } from './storage';
 import { svgAutonome, resultatsEnCsv, STYLES_TRACE } from './export';
+import { classeurDuCalcul, fichierExcel, TYPE_XLSX } from './excel';
 import { blocsDEntree, noteDuCalcul } from './note-view';
 import { notationHtml, tr, trBlocs, trHtml } from './textes';
 import './style.css';
@@ -1154,6 +1155,7 @@ function htmlFormulaire(): string {
     <label><span>Élément</span><input type="text" data-role="element" placeholder="vide = nom du modèle" value="${echapper(lireCartouche().element)}" /></label>
     <button type="button" data-action="exporter-section">Section (SVG)</button>
     <button type="button" data-action="exporter-diagramme">Diagramme N-M (SVG)</button>
+    <button type="button" data-action="exporter-excel">Classeur (Excel)</button>
     <button type="button" data-action="exporter-resultats">Résultats (CSV)</button>
     <button type="button" data-action="exporter-note-pdf">Note de calcul (PDF)</button>
     <button type="button" data-action="exporter-note">Note de calcul (HTML imprimable)</button>
@@ -1514,6 +1516,17 @@ function exporterResultats(sortie: Sortie): void {
   );
 }
 
+/** Classeur Excel a formules du calcul de flexion ELU. */
+function exporterExcel(sortie: Sortie): void {
+  const classeur = classeurDuCalcul(sortie, {
+    titre: document.querySelector('header h1')?.textContent ?? 'section-uls',
+    ...lireCartouche(),
+    date: dateDuJour(),
+  });
+  const f = fichierExcel(classeur);
+  telecharger(f.nom, f.octets, TYPE_XLSX);
+}
+
 function exporterNote(sortie: Sortie): void {
   const html = noteDeCalculHtml(
     noteDuCalcul(sortie, { ...lireCartouche(), date: dateDuJour() }),
@@ -1575,7 +1588,8 @@ function exporter(action: string): void {
     // Le domaine n'est pas dans l'etat exportable : il n'existe que tant
     // qu'il est affiche.
     if (dernierDomaine !== null) exporterDessin(derniereSortie.modele, 'domaine-my-mz', dernierDomaine);
-  } else if (action === 'exporter-resultats') exporterResultats(derniereSortie);
+  } else if (action === 'exporter-excel') exporterExcel(derniereSortie);
+  else if (action === 'exporter-resultats') exporterResultats(derniereSortie);
   else if (action === 'exporter-note') exporterNote(derniereSortie);
   else if (action === 'exporter-note-pdf') exporterNotePdf(derniereSortie);
 }
