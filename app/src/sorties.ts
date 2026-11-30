@@ -23,6 +23,7 @@ import {
   minimumRestraintArea,
   meyerRestraintReinforcement,
   verifyServiceState,
+  etatsDeFissuration,
   sectionStateAt,
   interactionDiagramNM,
   FORMAT_VERSION,
@@ -31,7 +32,7 @@ import {
 import type {
   SectionModel, VerificationResult, ResolvedModel, NeutralAxisState, Section, Action,
   ServiceResult, CrackResult, CurvatureResult, ShearResult, DetailingResult,
-  RestraintResult, MeyerResult, ServiceStateResult, ResolvedChecks,
+  RestraintResult, MeyerResult, ServiceStateResult, ResolvedChecks, EtatsDeFissuration,
 } from '../../src/index';
 import {
   formToModel,
@@ -60,6 +61,8 @@ import {
 } from './checks-view';
 import { blocMeyer } from './meyer-view';
 import { blocEtatSection, blocEtatFissuration } from './state-view';
+import { blocFissurationSection } from './fissuration-view';
+import { dessinerFissuration } from './fissuration-dessin';
 import { blocsFlexionUls } from './uls-view';
 import { outlineOf, boundingBox, neutralAxisSegment, barRadius, splitByLine, zetaOf } from './draw';
 import { plotSvg } from './plot';
@@ -215,7 +218,7 @@ function issueFissuration(
  * classe `bloc` et non `service` — le patron est celui du service, le
  * perimetre ne l'est plus.
  */
-function htmlBlocService(bloc: BlocService, cle: string): string {
+function htmlBlocService(bloc: BlocService, cle: string, figure?: string): string {
   const lignes = bloc.lignes.map((l) => ligne(l.libelle, l.valeur)).join('');
 
   const verdict =
@@ -230,7 +233,9 @@ function htmlBlocService(bloc: BlocService, cle: string): string {
   const classeNote = bloc.verdict !== null && !bloc.verdict.ok ? 'motif' : 'note';
   const note = bloc.note === null ? '' : `<p class="${classeNote}">${notationHtml(bloc.note)}</p>`;
 
-  return `<div class="groupe bloc" data-bloc="${cle}"><h3>${notationHtml(bloc.titre)}</h3>${lignes}${verdict}${note}</div>`;
+  const figureHtml = figure === undefined ? '' : `<div class="figure-fissuration">${figure}</div>`;
+
+  return `<div class="groupe bloc" data-bloc="${cle}"><h3>${notationHtml(bloc.titre)}</h3>${cle === 'fissuration-section' ? verdict + lignes : lignes + verdict}${figureHtml}${note}</div>`;
 }
 
 /**
@@ -243,6 +248,8 @@ function htmlBlocService(bloc: BlocService, cle: string): string {
 interface BlocAffiche {
   cle: string;
   bloc: BlocService;
+  /** Figure SVG qui accompagne le bloc, a l'ecran et dans la note. */
+  figure?: string;
 }
 
 function blocsDeService(resolu: ResolvedModel, parametres: ParametresService): BlocAffiche[] {
@@ -281,7 +288,29 @@ function blocsDeService(resolu: ResolvedModel, parametres: ParametresService): B
       ? undefined
       : tenter(() => verifyServiceState(section, quasiPermanent, optionsFissuration));
 
+  // Fissuration de la section : d'abord le verdict, puis les deux etats et leur
+  // dessin. Meme combinaison et memes options que le bloc d'etat de fissuration.
+  const etatsCaracteristique: Issue<EtatsDeFissuration> =
+    caracteristique === undefined
+      ? { motif: SANS_CARACTERISTIQUE }
+      : tenter(() => etatsDeFissuration(section, caracteristique, optionsFissuration));
+  const etatsQuasiPermanent: Issue<EtatsDeFissuration> | undefined =
+    quasiPermanent === undefined
+      ? undefined
+      : tenter(() => etatsDeFissuration(section, quasiPermanent, optionsFissuration));
+  const figureFissuration =
+    'resultat' in etatsCaracteristique
+      ? tenter(() => dessinerFissuration(section, etatsCaracteristique.resultat))
+      : undefined;
+
   return [
+    {
+      cle: 'fissuration-section',
+      bloc: blocFissurationSection(etatsCaracteristique, etatsQuasiPermanent),
+      ...(figureFissuration !== undefined && 'resultat' in figureFissuration
+        ? { figure: figureFissuration.resultat }
+        : {}),
+    },
     {
       cle: 'etat-fissuration',
       bloc: blocEtatFissuration(etatCaracteristique, etatQuasiPermanent),
@@ -341,7 +370,7 @@ function htmlService(MzElu: number, blocs: BlocAffiche[]): string {
 
   return (
     `<div id="service"><h2>Vérifications de service (ELS)</h2>${deviee}` +
-    blocs.map((b) => htmlBlocService(b.bloc, b.cle)).join('') +
+    blocs.map((b) => htmlBlocService(b.bloc, b.cle, b.figure)).join('') +
     '</div>'
   );
 }
@@ -739,6 +768,8 @@ export function calculerSorties(etat: FormState, mode?: 'proportional'): Sortie 
     checks
   );
 
+  const figureFissuration = blocsService.find((b) => b.cle === 'fissuration-section')?.figure;
+
   const resultatHtml =
     htmlResultat(blocsUls, resultat.utilization) +
     htmlEtatSection(blocsEtat) +
@@ -760,6 +791,7 @@ export function calculerSorties(etat: FormState, mode?: 'proportional'): Sortie 
     dessins: [
       { suffixe: 'section', svg: svgSection },
       { suffixe: 'diagramme-n-my', svg: diagramme.svg },
+      ...(figureFissuration === undefined ? [] : [{ suffixe: 'fissuration', svg: figureFissuration }]),
     ],
     resultatHtml,
     diagrammeHtml: diagramme.html,

@@ -30,6 +30,6 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
-    "beton-ec2": "github:henri421/beton-ec2#v0.6.0"
+    "beton-ec2": "github:henri421/beton-ec2#v0.6.1"
   }
 }

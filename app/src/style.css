@@ -726,6 +726,19 @@ label.large > input {
   border-radius: var(--rayon);
 }
 
+.figure-fissuration {
+  margin: var(--espace-2, 0.5rem) 0;
+}
+
+.figure-fissuration svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+}
+
 .zone-comprimee {
   fill: var(--compression);
   fill-opacity: 0.18;

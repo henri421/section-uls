@@ -7,6 +7,7 @@ import { formatNumber } from './format';
 import type { ElementNote, NoteDeCalcul, VerificationNote } from 'aedificium-ui';
 import type { Sortie } from './sorties';
 import { TITRE_FLEXION_ELU } from './uls-view';
+import { TITRE_FISSURATION_SECTION } from './fissuration-view';
 import { trNote } from './textes';
 import { avertissementAnnexeLu, libelleAnnexe, traduireSource } from 'aedificium-ui';
 import { annexeDuNom, coefsDeLAnnexe, type Coef } from './annexe';
@@ -271,7 +272,14 @@ export function noteDuCalcul(
   if (section !== undefined) {
     geometrie.push({ type: 'figure', svg: section, legende: 'Section, armatures et axe neutre à l\'ELU' });
   }
-  const calculs = sortie.blocs.map(enBloc);
+  const calculs: ElementNote[] = [];
+  for (const b of sortie.blocs) {
+    calculs.push(enBloc(b));
+    const fissuration = dessin('fissuration');
+    if (b.titre === TITRE_FISSURATION_SECTION && fissuration !== undefined) {
+      calculs.push({ type: 'figure', svg: fissuration, legende: 'Fissuration de la section : état I et état II' });
+    }
+  }
   const diagramme = dessin('diagramme-n-my');
   if (diagramme !== undefined) {
     calculs.push({ type: 'figure', svg: diagramme, legende: 'Diagramme d\'interaction N-My' });
