@@ -73,6 +73,15 @@ const EXACTES: Record<string, string> = {
   "Résistance de calcul du béton": "Design concrete strength",
   "Limite d’élasticité de calcul": "Design yield strength",
   "Flexion ELU": "ULS bending",
+  "Armature tendue requise": "Required tension reinforcement",
+  "Lit le plus tendu": "Most tensile layer",
+  "A_s,requis": "A_s,required",
+  "A_s,requis / A_s en place": "A_s,required / A_s in place",
+  "0 mm² (moment nul)": "0 mm² (zero moment)",
+  "hors domaine (au-delà de 0.08 A_c)": "outside the range (beyond 0.08 A_c)",
+  "Le béton comprimé ne suffit pas à équilibrer ce moment: aucune aire tendue ne donne M_Rd = M_Ed. Il faut agrandir la section ou relever la résistance du béton.": "The compressed concrete is not enough to balance this moment: no tension area gives M_Rd = M_Ed. The section must be enlarged or the concrete strength raised.",
+  "Aucune armature dans la section: rien à calculer.": "No reinforcement in the section: nothing to compute.",
+  "Section sans béton: A_s,requis non calculé.": "No concrete in the section: A_s,required not computed.",
   "valeur imposée par l’utilisateur": "value imposed by the user",
 };
 
@@ -87,6 +96,9 @@ const REGLES: ReadonlyArray<readonly [RegExp, string | ((...a: string[]) => stri
  * reprennent, dans l'ordre, la place des « # » de la traduction.
  */
 const MORCEAUX: Record<string, string> = {
+  "# barres, # mm² en place, d = # mm": "# bars, # mm² in place, d = # mm",
+  "# barre, # mm² en place, d = # mm": "# bar, # mm² in place, d = # mm",
+  "Sollicitation ELU déviée (Mz = # kN·m): A_s,requis non calculé, seule la flexion droite est traitée.": "Biaxial ULS action (Mz = # kN·m): required A_s not computed, only uniaxial bending is handled.",
   "Pas de pivot A: la loi de l'acier a un palier horizontal sans limite ε_ud, l'allongement de l'acier n'est pas borné.": "No pivot A: the steel law has a horizontal plateau with no ε_ud limit, so the steel elongation is not bounded.",
   "ε_s est lu à la profondeur d, perpendiculairement à l'axe neutre.": "ε_s is read at depth d, perpendicular to the neutral axis.",
   "Déformations et pivot": "Strains and pivot",

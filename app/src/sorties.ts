@@ -64,6 +64,7 @@ import { blocEtatSection, blocEtatFissuration } from './state-view';
 import { blocFissurationSection } from './fissuration-view';
 import { dessinerFissuration } from './fissuration-dessin';
 import { blocsFlexionUls } from './uls-view';
+import { armatureRequiseSection, blocArmatureRequise } from './armature-requise';
 import { outlineOf, boundingBox, neutralAxisSegment, barRadius, splitByLine, zetaOf } from './draw';
 import { plotSvg } from './plot';
 import { formatNumber } from './format';
@@ -758,7 +759,7 @@ export function calculerSorties(etat: FormState, mode?: 'proportional'): Sortie 
   const checks = resolu.checks;
 
   // La flexion ELU est TOUJOURS calculee : elle est l'objet de l'outil.
-  const blocsUls = blocsFlexionUls(resolu, resultat, etatAxe);
+  const blocsUls = [...blocsFlexionUls(resolu, resultat, etatAxe), blocArmatureRequise(armatureRequiseSection(resolu))];
   const blocsEtat = checks.sectionState ? [blocDeLEtatSection(resolu)] : [];
   const blocsService = checks.service ? blocsDeService(resolu, parametres) : [];
   const blocsVerifications = blocsDeVerifications(
