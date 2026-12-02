@@ -118,10 +118,14 @@ describe('rangement par section', () => {
 
   it('calculs : tous les blocs de la sortie dans l ordre, puis le diagramme N-My legende', () => {
     expect(titresDe(sec.calculs)).toEqual(s.blocs.map((b) => b.titre));
+    // Deux figures : la fissuration (etats I et II), juste apres son bloc, puis le diagramme N-My en dernier.
     const f = figures(sec.calculs);
-    expect(f).toHaveLength(1);
-    expect(f[0].svg).toBe(s.dessins.find((d) => d.suffixe === 'diagramme-n-my')!.svg);
-    expect(f[0].legende ?? '').toMatch(/N-My/);
+    expect(f).toHaveLength(2);
+    const fiss = (sec.calculs ?? []).findIndex((e) => e.type === 'figure' && e.svg === s.dessins.find((d) => d.suffixe === 'fissuration')!.svg);
+    expect(fiss).toBeGreaterThan(0);
+    expect((sec.calculs ?? [])[fiss - 1].type).toBe('bloc');
+    expect(f[1].svg).toBe(s.dessins.find((d) => d.suffixe === 'diagramme-n-my')!.svg);
+    expect(f[1].legende ?? '').toMatch(/N-My/);
     expect((sec.calculs ?? []).at(-1)?.type).toBe('figure');
   });
 
