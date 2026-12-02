@@ -8,6 +8,8 @@ Noyau de calcul TypeScript pour la vérification de sections en béton armé à 
 
 Une interface web permet de saisir une section, de la voir dessinée avec ses armatures et son axe neutre oblique, d'obtenir le verdict de vérification, et d'enregistrer son travail.
 
+Sur grand écran, les trois colonnes (saisie, schémas, résultats) se redimensionnent en tirant les poignées entre elles ; les largeurs sont mémorisées dans le navigateur, et un double-clic sur une poignée rend les largeurs par défaut. Sur écran étroit, les colonnes s'empilent comme avant.
+
 ```bash
 npm run dev      # serveur de developpement
 npm run build    # construit dans docs/, servi par GitHub Pages

@@ -14,7 +14,7 @@ import type { FormState, RowInput, FreeRowInput } from './form';
 import { outlineOf } from './draw';
 import { plotSvg } from './plot';
 import { formatNumber } from './format';
-import { avertissementAnnexeLu, definirLangue, langueDuDocument, libelleAnnexe, lireAnnexe, noteDeCalculHtml, telechargerNotePdf } from 'aedificium-ui';
+import { avertissementAnnexeLu, brancherColonnes, definirLangue, langueCourante, langueDuDocument, libelleAnnexe, lireAnnexe, noteDeCalculHtml, telechargerNotePdf } from 'aedificium-ui';
 import { calculerSorties, modeleParDefaut, dessinerDiagrammeNM, ligne } from './sorties';
 import type { Sortie } from './sorties';
 import {
@@ -1864,6 +1864,27 @@ barre = brancherFeuilles({
     recalculer();
   },
 });
+
+/*
+ * COLONNES REDIMENSIONNABLES (aedificium-ui v1.24.0). Saisie, traces et
+ * resultat se partagent la largeur au gre de l'utilisateur : on reduit le
+ * dessin pour lire un resultat large, ou l'inverse. Seulement au-dessus de
+ * 78rem, la ou les trois colonnes sont dans leur ordre naturel ; en dessous,
+ * la feuille de style les reordonne puis les empile, et rien n'est applique.
+ * Minimums : la saisie garde ses libelles lisibles, les traces un dessin.
+ */
+const grille = document.querySelector('main');
+if (grille instanceof HTMLElement) {
+  brancherColonnes(grille, {
+    cle: 'section-uls',
+    minimums: [288, 240, 256],
+    actifSi: '(min-width: 78.01rem)',
+    libelle:
+      langueCourante() === 'en'
+        ? 'Drag to resize the columns; double-click: default widths'
+        : 'Tirer pour redimensionner les colonnes ; double-clic : largeurs par défaut',
+  });
+}
 
 // Hors navigateur (tests), pas de service worker.
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
