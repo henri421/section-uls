@@ -15,6 +15,8 @@ import { outlineOf } from './draw';
 import { plotSvg } from './plot';
 import { formatNumber } from './format';
 import { avertissementAnnexeLu, brancherColonnes, definirLangue, langueCourante, langueDuDocument, libelleAnnexe, lireAnnexe, noteDeCalculHtml, telechargerNotePdf } from 'aedificium-ui';
+import { brancherAides } from 'aedificium-ui';
+import { aide, attributAide } from './aides';
 import { calculerSorties, modeleParDefaut, dessinerDiagrammeNM, ligne } from './sorties';
 import type { Sortie } from './sorties';
 import {
@@ -105,12 +107,12 @@ function info(contenu: string, classes = ''): string {
 }
 
 function champTexte(champ: keyof FormState, libelle: string, valeur: string): string {
-  return `<label><span>${libelle}</span><input type="text" inputmode="decimal" data-champ="${champ}" value="${echapper(valeur)}" /></label>`;
+  return `<label><span${attributAide(champ)}>${libelle}</span><input type="text" inputmode="decimal" data-champ="${champ}" value="${echapper(valeur)}" /></label>`;
 }
 
 
 function champZone(champ: keyof FormState, libelle: string, valeur: string, lignes: number): string {
-  return `<label class="zone"><span>${libelle}</span><textarea rows="${lignes}" data-champ="${champ}">${echapper(valeur)}</textarea></label>`;
+  return `<label class="zone"><span${attributAide(champ)}>${libelle}</span><textarea rows="${lignes}" data-champ="${champ}">${echapper(valeur)}</textarea></label>`;
 }
 
 function champChoix(
@@ -122,7 +124,7 @@ function champChoix(
   const items = options
     .map(([v, l]) => `<option value="${v}"${v === valeur ? ' selected' : ''}>${l}</option>`)
     .join('');
-  return `<label class="large"><span>${libelle}</span><select data-champ="${champ}" data-structure="1">${items}</select></label>`;
+  return `<label class="large"><span${attributAide(champ)}>${libelle}</span><select data-champ="${champ}" data-structure="1">${items}</select></label>`;
 }
 
 /**
@@ -303,18 +305,18 @@ function litRectangulaire(lit: RowInput, index: number, recapitulatif?: string):
 
   return `<fieldset class="lit">
     <legend>Lit ${index + 1}</legend>
-    <label class="large"><span>Face</span><select data-lit="${index}" data-champ="face" data-structure="1">${options}</select></label>
+    <label class="large"><span${attributAide('lit.face')}>Face</span><select data-lit="${index}" data-champ="face" data-structure="1">${options}</select></label>
     ${
       lit.face === 'depth'
-        ? `<label><span>d, axe des barres depuis la fibre supérieure (mm)</span><input type="text" inputmode="decimal" data-lit="${index}" data-champ="d" value="${echapper(lit.d ?? '')}" /></label>`
+        ? `<label><span${attributAide('lit.d')}>d, axe des barres depuis la fibre supérieure (mm)</span><input type="text" inputmode="decimal" data-lit="${index}" data-champ="d" value="${echapper(lit.d ?? '')}" /></label>`
         : ''
     }
-    <label><span>Diamètre (mm)</span><input type="text" inputmode="decimal" data-lit="${index}" data-champ="diameter" value="${echapper(lit.diameter)}" /></label>
-    <label class="case"><input type="checkbox" data-lit="${index}" data-champ="useSpacing" data-structure="1"${lit.useSpacing ? ' checked' : ''} /><span>Definir par espacement maximal</span></label>
+    <label><span${attributAide('lit.diameter')}>Diamètre (mm)</span><input type="text" inputmode="decimal" data-lit="${index}" data-champ="diameter" value="${echapper(lit.diameter)}" /></label>
+    <label class="case"><input type="checkbox" data-lit="${index}" data-champ="useSpacing" data-structure="1"${lit.useSpacing ? ' checked' : ''} /><span${attributAide('lit.useSpacing')}>Definir par espacement maximal</span></label>
     ${
       lit.useSpacing
-        ? `<label><span>Espacement max (mm)</span><input type="text" inputmode="decimal" data-lit="${index}" data-champ="maxSpacing" value="${echapper(lit.maxSpacing)}" /></label>`
-        : `<label><span>Nombre de barres</span><input type="text" inputmode="numeric" data-lit="${index}" data-champ="count" value="${echapper(lit.count)}" /></label>`
+        ? `<label><span${attributAide('lit.maxSpacing')}>Espacement max (mm)</span><input type="text" inputmode="decimal" data-lit="${index}" data-champ="maxSpacing" value="${echapper(lit.maxSpacing)}" /></label>`
+        : `<label><span${attributAide('lit.count')}>Nombre de barres</span><input type="text" inputmode="numeric" data-lit="${index}" data-champ="count" value="${echapper(lit.count)}" /></label>`
     }
     ${lit.useSpacing ? contenantDesOptions('lit', index) : ''}
     <p class="aire-lit" data-recap="${index}">${echapper(recapitulatif ?? '')}</p>
@@ -329,18 +331,18 @@ function litLibre(lit: FreeRowInput, index: number, recapitulatif?: string): str
       ${['fromY', 'fromZ', 'toY', 'toZ']
         .map(
           (c) =>
-            `<label><span>${c}</span><input type="text" inputmode="decimal" data-libre="${index}" data-champ="${c}" value="${echapper(String(lit[c as 'fromY']))}" /></label>`
+            `<label><span${attributAide('lit.' + c)}>${c}</span><input type="text" inputmode="decimal" data-libre="${index}" data-champ="${c}" value="${echapper(String(lit[c as 'fromY']))}" /></label>`
         )
         .join('')}
     </div>
-    <label><span>Diamètre (mm)</span><input type="text" inputmode="decimal" data-libre="${index}" data-champ="diameter" value="${echapper(lit.diameter)}" /></label>
-    <label class="case"><input type="checkbox" data-libre="${index}" data-champ="useSpacing" data-structure="1"${lit.useSpacing ? ' checked' : ''} /><span>Definir par espacement maximal</span></label>
+    <label><span${attributAide('lit.diameter')}>Diamètre (mm)</span><input type="text" inputmode="decimal" data-libre="${index}" data-champ="diameter" value="${echapper(lit.diameter)}" /></label>
+    <label class="case"><input type="checkbox" data-libre="${index}" data-champ="useSpacing" data-structure="1"${lit.useSpacing ? ' checked' : ''} /><span${attributAide('lit.useSpacing')}>Definir par espacement maximal</span></label>
     ${
       lit.useSpacing
-        ? `<label><span>Espacement max (mm)</span><input type="text" inputmode="decimal" data-libre="${index}" data-champ="maxSpacing" value="${echapper(lit.maxSpacing)}" /></label>`
-        : `<label><span>Nombre de barres</span><input type="text" inputmode="numeric" data-libre="${index}" data-champ="count" value="${echapper(lit.count)}" /></label>`
+        ? `<label><span${attributAide('lit.maxSpacing')}>Espacement max (mm)</span><input type="text" inputmode="decimal" data-libre="${index}" data-champ="maxSpacing" value="${echapper(lit.maxSpacing)}" /></label>`
+        : `<label><span${attributAide('lit.count')}>Nombre de barres</span><input type="text" inputmode="numeric" data-libre="${index}" data-champ="count" value="${echapper(lit.count)}" /></label>`
     }
-    <label class="case"><input type="checkbox" data-libre="${index}" data-champ="excludeEndpoints"${lit.excludeEndpoints ? ' checked' : ''} /><span>Exclure les extremites (barres intermediaires seules)</span></label>
+    <label class="case"><input type="checkbox" data-libre="${index}" data-champ="excludeEndpoints"${lit.excludeEndpoints ? ' checked' : ''} /><span${attributAide('lit.excludeEndpoints')}>Exclure les extremites (barres intermediaires seules)</span></label>
     <p class="aire-lit" data-recap="${index}">${echapper(recapitulatif ?? '')}</p>
     <button type="button" data-action="supprimer-libre" data-libre="${index}">Supprimer ce lit</button>
   </fieldset>`;
@@ -370,7 +372,7 @@ function tableauDeBarres(): string {
       ${(['y', 'z', 'diameter'] as const)
         .map(
           (champ) =>
-            `<td><input type="text" inputmode="decimal" data-barre="${index}" data-champ="${champ}" value="${echapper(barre[champ])}" aria-label="barre ${index + 1}, ${champ}" /></td>`
+            `<td><input type="text" inputmode="decimal" data-barre="${index}" data-champ="${champ}"${attributAide('barre.' + champ)} value="${echapper(barre[champ])}" aria-label="barre ${index + 1}, ${champ}" /></td>`
         )
         .join('')}
       <td><button type="button" class="retirer" data-action="supprimer-barre" data-barre="${index}" aria-label="supprimer la barre ${index + 1}">×</button></td>
@@ -449,7 +451,7 @@ function blocFerraillage(): string {
 function champCaseStructurante(champ: keyof FormState, libelle: string, coche: boolean): string {
   return (
     `<label class="case"><input type="checkbox" data-champ="${champ}" data-structure="1"` +
-    `${coche ? ' checked' : ''} /><span>${libelle}</span></label>`
+    `${coche ? ' checked' : ''} /><span${attributAide(champ)}>${libelle}</span></label>`
   );
 }
 
@@ -840,7 +842,7 @@ function htmlFormulaire(): string {
   return `
   <fieldset>
     <legend>Identification</legend>
-    <label><span>Nom</span><input type="text" data-champ="name" value="${echapper(etat.name)}" /></label>
+    <label><span${attributAide('name')}>Nom</span><input type="text" data-champ="name" value="${echapper(etat.name)}" /></label>
   </fieldset>
 
   ${blocVerifications()}
@@ -850,6 +852,16 @@ function htmlFormulaire(): string {
     ${champTexte('fck', 'fck (MPa)', etat.fck)}
     ${champTexte('fyk', 'fyk (MPa)', etat.fyk)}
     ${champTexte('Es', 'Es (MPa)', etat.Es)}
+    ${champChoix('branche_acier', 'Loi de l’acier', etat.branche_acier, [
+      ['horizontale', 'Palier horizontal (§3.2.7(2) b))'],
+      ['inclinee', 'Branche inclinée (§3.2.7(2) a))'],
+    ])}
+    ${
+      etat.branche_acier === 'inclinee'
+        ? `${champTexte('k_acier', 'k = f<sub>t</sub> / f<sub>y</sub> (-)', etat.k_acier)}
+    ${champTexte('eps_uk', 'ε<sub>uk</sub>, allongement sous charge maximale (‰)', etat.eps_uk)}`
+        : ''
+    }
     <p class="derive" id="derives"></p>
   </fieldset>
 
@@ -1135,6 +1147,7 @@ function htmlFormulaire(): string {
     ${champTexte('gammaC', 'γ<sub>c</sub>', etat.gammaC)}
     ${champTexte('gammaS', 'γ<sub>s</sub>', etat.gammaS)}
     ${champTexte('alphaCc', 'α<sub>cc</sub>', etat.alphaCc)}
+    ${champTexte('r_eps_ud', 'r = ε<sub>ud</sub> / ε<sub>uk</sub>, branche inclinée (§3.2.7(2) note 1)', etat.r_eps_ud)}
     ${champTexte('nBands', 'Bandes d\'integration', etat.nBands)}
   </fieldset>
 
@@ -1850,6 +1863,9 @@ document.addEventListener('click', (evenement) => {
   }
 });
 
+// Infobulles d'aide des champs (aedificium-ui) : survol du libelle, focus au clavier, toucher.
+// Delegation sur la zone de saisie : le formulaire regenere garde son aide.
+if (zoneSaisie) brancherAides(zoneSaisie, aide);
 rendreFormulaire();
 recalculer();
 
