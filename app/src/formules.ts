@@ -11,6 +11,12 @@
  * resistance, bras de levier des abaques, taux d'armature. La verification
  * renvoie aux noms.
  *
+ * PIVOT A (acier a branche inclinee) : le beton n'y est pas plastifie, le bloc
+ * rectangulaire ne s'applique pas, et `z = d − 0,4x` serait faux. La ligne
+ * `z_abaque` devient alors la distance entre resultantes du noyau, valeur
+ * figee, et son libelle le dit ; `x_AB` est ecrit en formule pour que le
+ * lecteur voie de quel cote de la frontiere A/B se trouve `x_u`.
+ *
  * PERIMETRE : la flexion ELU seule (l'objet de l'outil). Les verifications
  * optionnelles (service, tranchant, dispositions, deformation genee, Meyer)
  * ne sont pas dans le classeur.
@@ -24,7 +30,7 @@ import type { VerificationResult } from 'beton-ec2';
 import type { ResolvedModel, SectionModel } from '../../src/index';
 import { annexeDuNom, coefsDeLAnnexe, type Coef } from './annexe';
 import { outlineOf, zetaOf } from './draw';
-import { effectiveDepth, etatUltime, simplifiedLeverArm } from './lever-arm';
+import { brasAbaque, effectiveDepth, etatUltime, profondeurPivotA } from './lever-arm';
 
 /** Masse volumique de l'acier (kg/m3), comme dans le bloc de ferraillage de la note. */
 const MASSE_VOLUMIQUE_ACIER = 7850;
@@ -74,6 +80,17 @@ export function classeurSection(modele: SectionModel, resolu: ResolvedModel, res
         : [texte('Forme', 'Polygone'), donnee('Nombre de sommets', 'n_v', 'n_v', g.vertices.length, '-')];
   geometrie.push(donnee('Aire de béton', 'A_c', 'A_c', aireBeton, 'mm²', undefined, 0));
 
+  const ductilite = resolu.ductilite;
+  const loiDeLAcier: LigneDonneeXlsx[] =
+    ductilite === null
+      ? [texte('Loi de l’acier', 'Palier horizontal', '3.2.7(2) b)')]
+      : [
+          texte('Loi de l’acier', 'Branche inclinée', '3.2.7(2) a)'),
+          donnee('Rapport f_t / f_y', 'k', 'k_s', ductilite.k, '-', '3.2.7(2) a)', 2),
+          donnee('Allongement sous charge maximale', 'ε_uk', 'eps_uk', ductilite.epsUk * 1000, '‰', 'annexe C', 1),
+          donnee('Rapport ε_ud / ε_uk', 'r', 'r_eps_ud', ductilite.epsUd / ductilite.epsUk, '-', '3.2.7(2) note 1', 2),
+        ];
+
   const donnees: GroupeXlsx<LigneDonneeXlsx>[] = [
     {
       titre: 'Identification et profil normatif',
@@ -90,6 +107,7 @@ export function classeurSection(modele: SectionModel, resolu: ResolvedModel, res
         donnee('Résistance caractéristique du béton', 'f_ck', 'f_ck', modele.concrete.fck, 'MPa'),
         donnee('Limite d’élasticité des armatures', 'f_yk', 'f_yk', modele.steel.fyk, 'MPa'),
         donnee('Module d’élasticité de l’acier', 'E_s', 'E_s', modele.steel.Es, 'MPa'),
+        ...loiDeLAcier,
       ],
     },
     {
@@ -134,10 +152,24 @@ export function classeurSection(modele: SectionModel, resolu: ResolvedModel, res
   const deformations: LigneCalculXlsx[] = [];
   if (etatAxe !== null && hauteurUtile !== null) {
     equilibre.push(figee('Hauteur utile', 'd', 'd_u', hauteurUtile, 'mm', undefined, 1), figee('Profondeur d’axe neutre', 'x', 'x_u', etatAxe.x, 'mm', undefined, 1));
-    equilibre.push(calcule('Bras de levier z = d − 0,4x', 'z', 'z_abaque', 'd_u-0.4*x_u', simplifiedLeverArm(hauteurUtile, etatAxe.x), 'mm', undefined, 1));
+    const epsUd = ductilite?.epsUd ?? null;
+    const epsCu2 = resolu.section.concrete.epsCu2;
+    const zAbaque = brasAbaque(hauteurUtile, etatAxe.x, epsCu2, epsUd);
+    if (zAbaque !== null) {
+      equilibre.push(calcule('Bras de levier z = d − 0,4x', 'z', 'z_abaque', 'd_u-0.4*x_u', zAbaque, 'mm', undefined, 1));
+    } else if (resultat.leverArm !== null) {
+      // Pivot A : valeur figee du noyau, jamais d − 0,4x (beton non plastifie).
+      equilibre.push(figee('Bras de levier, pivot A : distance entre résultantes (z = d − 0,4x inapplicable)', 'z', 'z_abaque', resultat.leverArm, 'mm', '6.1(3)', 1));
+    }
     const zetas = outlineOf(resolu.section).map((p) => zetaOf(p, resultat.neutralAxis!.angle));
     const h = Math.max(...zetas) - Math.min(...zetas);
-    const e = etatUltime(etatAxe.x, hauteurUtile, h, resolu.section.concrete);
+    const e = etatUltime(etatAxe.x, hauteurUtile, h, resolu.section.concrete, epsUd);
+    if (epsUd !== null) {
+      deformations.push(
+        figee('Raccourcissement ultime du béton', 'ε_cu2', 'eps_cu2', epsCu2 * 1000, '‰', '3.1.7', 2),
+        calcule('Profondeur limite des pivots A et B', 'x_AB', 'x_AB', 'd_u*eps_cu2/(eps_cu2+eps_ud)', profondeurPivotA(hauteurUtile, epsCu2, epsUd), 'mm', '6.1(3)', 1)
+      );
+    }
     deformations.push(
       calcule('Rapport x / d', 'x/d', 'xd', 'x_u/d_u', etatAxe.x / hauteurUtile, '-', undefined, 3),
       figee('Déformation de la fibre la plus comprimée', 'ε_c', 'eps_c', e.epsC * 1000, '‰', undefined, 2),
@@ -182,6 +214,9 @@ export function classeurSection(modele: SectionModel, resolu: ResolvedModel, res
       lignes: [
         calcule('Résistance de calcul du béton', 'f_cd', 'f_cd', 'alpha_cc*f_ck/gamma_C', resolu.concrete.fcd, 'MPa', '3.1.6', 2),
         calcule('Limite d’élasticité de calcul', 'f_yd', 'f_yd', 'f_yk/gamma_S', resolu.steel.fyd, 'MPa', '3.2.7', 1),
+        ...(ductilite !== null
+          ? [calcule('Allongement limite de calcul', 'ε_ud', 'eps_ud', 'r_eps_ud*eps_uk', ductilite.epsUd * 1000, '‰', '3.2.7(2)', 1)]
+          : []),
       ],
     },
     { titre: 'Ferraillage', lignes: ferraillage },

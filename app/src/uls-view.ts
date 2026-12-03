@@ -2,7 +2,7 @@ import type { ResolvedModel, VerificationResult, NeutralAxisState } from '../../
 import { polygonArea } from '../../src/index';
 import type { BlocService, LigneAffichee } from './service-view';
 import { outlineOf, zetaOf } from './draw';
-import { effectiveDepth, simplifiedLeverArm, etatUltime } from './lever-arm';
+import { effectiveDepth, brasAbaque, etatUltime } from './lever-arm';
 import { formatNumber, formatAngleDegrees, formatUtilization } from './format';
 
 /**
@@ -41,6 +41,19 @@ export const NOTE_PIVOT =
   'Pas de pivot A : la loi de l\'acier a un palier horizontal sans limite ε_ud, ' +
   'l\'allongement de l\'acier n\'est pas borné. ' +
   'ε_s est lu à la profondeur d, perpendiculairement à l\'axe neutre.';
+
+/** Branche inclinee : le pivot A existe, et le z des abaques n'y vaut pas. */
+export const NOTE_PIVOT_A =
+  'Branche inclinée de l\'acier : pivot A quand x < x_AB = d·ε_cu2 / (ε_cu2 + ε_ud), ' +
+  'l\'armature la plus tendue est alors à ε_ud et le béton n\'est pas plastifié ; ' +
+  'z = d − 0,4x ne s\'y applique pas. ' +
+  'ε_s est lu à la profondeur d, perpendiculairement à l\'axe neutre.';
+
+/** Libelle du pivot, a l'ecran, dans la note et le CSV. */
+export function libellePivot(pivot: 'A' | 'B' | 'C'): string {
+  if (pivot === 'A') return 'A — acier à ε_ud';
+  return pivot === 'B' ? 'B — béton à ε_cu2' : 'C — section entièrement comprimée';
+}
 
 /** Masse volumique de l acier (kg/m³), pour le ratio d acier tendu. */
 const MASSE_VOLUMIQUE_ACIER = 7850;
@@ -121,6 +134,12 @@ export function blocsFlexionUls(
       ? null
       : effectiveDepth(resolu.section, resultat.neutralAxis.angle, resultat.neutralAxis.offset);
 
+  const epsUd = resolu.ductilite?.epsUd ?? null;
+  const zAbaque =
+    hauteurUtile !== null && etatAxe !== null
+      ? brasAbaque(hauteurUtile, etatAxe.x, resolu.section.concrete.epsCu2, epsUd)
+      : null;
+
   const equilibre = presentes([
     resultat.neutralAxis
       ? ligne('Inclinaison de l\'axe neutre', `${formatAngleDegrees(resultat.neutralAxis.angle)} deg`)
@@ -144,12 +163,8 @@ export function blocsFlexionUls(
       ? ligne('Distance entre resultantes', `${formatNumber(resultat.leverArm, 1)} mm`)
       : null,
     hauteurUtile !== null ? ligne('Hauteur utile d', `${formatNumber(hauteurUtile, 1)} mm`) : null,
-    hauteurUtile !== null && etatAxe !== null
-      ? ligne(
-          'Bras de levier z = d − 0,4x',
-          `${formatNumber(simplifiedLeverArm(hauteurUtile, etatAxe.x), 1)} mm`
-        )
-      : null,
+    // Pivot A (branche inclinee) : beton non plastifie, le z des abaques n'a pas de sens.
+    zAbaque !== null ? ligne('Bras de levier z = d − 0,4x', `${formatNumber(zAbaque, 1)} mm`) : null,
   ]);
 
   // Etat de deformation ultime (audit du 10/11/2026, U4) : x, x/d, eps_c,
@@ -158,13 +173,13 @@ export function blocsFlexionUls(
   if (etatAxe !== null && hauteurUtile !== null && resultat.neutralAxis !== null) {
     const zetas = outlineOf(resolu.section).map((p) => zetaOf(p, resultat.neutralAxis!.angle));
     const h = Math.max(...zetas) - Math.min(...zetas);
-    const e = etatUltime(etatAxe.x, hauteurUtile, h, resolu.section.concrete);
+    const e = etatUltime(etatAxe.x, hauteurUtile, h, resolu.section.concrete, epsUd);
     deformations.push(
       ligne('Profondeur d\'axe neutre x', `${formatNumber(etatAxe.x, 1)} mm`),
       ligne('x / d', formatNumber(etatAxe.x / hauteurUtile, 3)),
       ligne('ε_c (fibre la plus comprimée)', `${formatNumber(e.epsC * 1000, 2)} ‰`),
       ligne('ε_s (armature la plus tendue)', `${formatNumber(e.epsS * 1000, 2)} ‰`),
-      ligne('Pivot', e.pivot === 'B' ? 'B — béton à ε_cu2' : 'C — section entièrement comprimée')
+      ligne('Pivot', libellePivot(e.pivot))
     );
   }
 
@@ -232,7 +247,7 @@ export function blocsFlexionUls(
       titre: TITRE_DEFORMATIONS,
       lignes: deformations,
       verdict: null,
-      note: deformations.length > 0 ? NOTE_PIVOT : null,
+      note: deformations.length > 0 ? (epsUd !== null ? NOTE_PIVOT_A : NOTE_PIVOT) : null,
     },
     { titre: 'Matériaux', lignes: materiaux, verdict: null, note: null },
     { titre: 'Ferraillage', lignes: ferraillage, verdict: null, note: null },

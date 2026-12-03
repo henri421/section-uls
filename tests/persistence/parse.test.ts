@@ -206,9 +206,9 @@ describe('parseModel : les versions du format', () => {
     expect(lu.serviceActions).toBeUndefined();
   });
 
-  it('la version courante est 5 et les cinq versions sont lues', () => {
-    expect(FORMAT_VERSION).toBe(5);
-    expect([...SUPPORTED_FORMAT_VERSIONS]).toEqual([1, 2, 3, 4, 5]);
+  it('la version courante est 6 et les six versions sont lues', () => {
+    expect(FORMAT_VERSION).toBe(6);
+    expect([...SUPPORTED_FORMAT_VERSIONS]).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   it('lit les deux combinaisons de service', () => {
@@ -243,13 +243,13 @@ describe('parseModel : les versions du format', () => {
     expect(seuleQp.serviceActions?.characteristic).toBeUndefined();
   });
 
-  it('refuse une version 6, en nommant les versions qu il sait lire', () => {
+  it('refuse une version 7, en nommant les versions qu il sait lire', () => {
     const json = avecAlteration((m) => {
-      m.formatVersion = 6;
+      m.formatVersion = 7;
     });
     expect(() => parseModel(json)).toThrow(/formatVersion/);
-    expect(() => parseModel(json)).toThrow(/6/);
-    expect(() => parseModel(json)).toThrow(/1, 2, 3, 4, 5/);
+    expect(() => parseModel(json)).toThrow(/7/);
+    expect(() => parseModel(json)).toThrow(/1, 2, 3, 4, 5, 6/);
   });
 
   it('refuse un serviceActions mal forme en nommant le champ fautif', () => {

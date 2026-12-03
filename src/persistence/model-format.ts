@@ -35,9 +35,11 @@
  * tranchant, deformation genee du §7.3.2 et methode Meyer (session 14) ;
  * 4 = verifications retenues, referentiel de la deformation genee et etat
  * de fissuration en service ; 5 = lit horizontal libre d'une section
- * rectangulaire, place par sa profondeur `d` (face `depth`).
+ * rectangulaire, place par sa profondeur `d` (face `depth`) ; 6 = acier a
+ * branche inclinee (`steel.inclined`) et rapport eps_ud / eps_uk du profil
+ * (`norm.epsUdRatio`), §3.2.7(2).
  */
-export const FORMAT_VERSION = 5;
+export const FORMAT_VERSION = 6;
 
 /**
  * Versions ACCEPTEES a la lecture, de la plus ancienne a la courante.
@@ -54,7 +56,7 @@ export const FORMAT_VERSION = 5;
  * Ne retirer une version d'ici que le jour ou on assume de refuser les
  * fichiers qui la portent, et alors avec un message qui le dise.
  */
-export const SUPPORTED_FORMAT_VERSIONS: readonly number[] = [1, 2, 3, 4, 5];
+export const SUPPORTED_FORMAT_VERSIONS: readonly number[] = [1, 2, 3, 4, 5, 6];
 
 /**
  * Version du moteur ayant produit le fichier. Trace de provenance, JAMAIS
@@ -77,6 +79,12 @@ export interface NormModel {
   gammaS: number;
   alphaCc: number;
   nBands: number;
+  /**
+   * Rapport eps_ud / eps_uk de la branche inclinee de l'acier, §3.2.7(2)
+   * note 1 (NDP). Version 6, OPTIONNEL : absent, 0,9 (valeur recommandee).
+   * Sans effet sur le palier horizontal.
+   */
+  epsUdRatio?: number;
 }
 
 export interface ConcreteModel {
@@ -86,6 +94,12 @@ export interface ConcreteModel {
 export interface SteelModel {
   fyk: number;
   Es: number;
+  /**
+   * Branche inclinee, §3.2.7(2) a) (version 6) : k = f_t / f_y et eps_uk
+   * (sans unite). ABSENTE : palier horizontal, §3.2.7(2) b), sans limite
+   * d'allongement — le comportement de toutes les versions anterieures.
+   */
+  inclined?: { k: number; epsUk: number };
 }
 
 export interface ActionModel {

@@ -307,8 +307,8 @@ describe('API publique — format v3', () => {
       meyer,
     };
 
-    expect([...SUPPORTED_FORMAT_VERSIONS]).toEqual([1, 2, 3, 4, 5]);
-    expect(FORMAT_VERSION).toBe(5);
+    expect([...SUPPORTED_FORMAT_VERSIONS]).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(FORMAT_VERSION).toBe(6);
 
     // Aller-retour complet par l'entree publique, puis consommation directe :
     // c'est la preuve que rien de ce qui se saisit ne se perd en chemin.

@@ -77,6 +77,17 @@ function blocSimple(titre: string, lignes: LigneAffichee[]): BlocService {
  * les deux sont necessaires, et les confondre ferait ecrire dans la note une
  * geometrie que l utilisateur n a jamais saisie.
  */
+/** Loi de l'acier, avec sa clause : palier horizontal, ou branche inclinee et ses parametres. */
+function loiDeLAcier(resolu: ResolvedModel): string {
+  const d = resolu.ductilite;
+  if (d === null) return 'palier horizontal, §3.2.7(2) b)';
+  const r = d.epsUd / d.epsUk;
+  return (
+    `branche inclinée, §3.2.7(2) a) : k = ${formatNumber(d.k, 2)}, ε_uk = ${formatNumber(d.epsUk * 1000, 1)} ‰, ` +
+    `ε_ud = ${formatNumber(r, 2)}·ε_uk = ${formatNumber(d.epsUd * 1000, 1)} ‰`
+  );
+}
+
 export function blocsDEntree(
   modele: SectionModel,
   resolu: ResolvedModel,
@@ -110,6 +121,7 @@ export function blocsDEntree(
       { libelle: 'fyk', valeur: `${formatNumber(modele.steel.fyk, 1)} MPa` },
       { libelle: 'fyd', valeur: `${formatNumber(resolu.steel.fyd, 1)} MPa` },
       { libelle: 'Es', valeur: `${formatNumber(modele.steel.Es, 0)} MPa` },
+      { libelle: 'Loi de l’acier', valeur: loiDeLAcier(resolu) },
     ]),
 
     blocSimple('Armatures', [

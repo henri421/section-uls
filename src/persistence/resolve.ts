@@ -6,7 +6,7 @@ import type {
 import type { Section, RebarLayer, Action } from 'beton-ec2';
 import type { NormProfile } from 'beton-ec2';
 import type { ConcreteMaterial } from 'beton-ec2';
-import type { SteelMaterial } from 'beton-ec2';
+import type { SteelDuctility, SteelMaterial } from 'beton-ec2';
 import type { BiaxialAction } from 'beton-ec2';
 import type { ShearAction } from 'beton-ec2';
 import type { ShearReinforcement } from 'beton-ec2';
@@ -76,6 +76,8 @@ export interface ResolvedModel {
   concrete: ConcreteMaterial;
   /** Idem (fyd). */
   steel: SteelMaterial;
+  /** Ductilite de la branche inclinee (k, eps_uk, eps_ud) ; null pour le palier horizontal. */
+  ductilite: SteelDuctility | null;
   /** Absentes du modele, absentes ici : `resolveModel` ne les invente pas. */
   serviceActions?: ResolvedServiceActions;
   /** Type d'element du §9, tel quel : `verifyDetailing` le prend ainsi. */
@@ -167,7 +169,8 @@ export function resolveChecks(model: SectionModel): ResolvedChecks {
 export function resolveModel(model: SectionModel): ResolvedModel {
   const norm: NormProfile = { ...model.norm };
   const concrete = createConcrete(model.concrete.fck, norm);
-  const steel = createSteel(model.steel.fyk, model.steel.Es, norm);
+  // Branche inclinee : eps_ud = norm.epsUdRatio x eps_uk (0,9 si absent), refus du moteur.
+  const steel = createSteel(model.steel.fyk, model.steel.Es, norm, model.steel.inclined);
 
   const geometry = model.geometry;
   const reinforcement = model.reinforcement;
@@ -324,6 +327,7 @@ export function resolveModel(model: SectionModel): ResolvedModel {
     norm,
     concrete,
     steel,
+    ductilite: steel.ductility ?? null,
     ...(serviceActions !== undefined ? { serviceActions } : {}),
     ...(model.elementType !== undefined ? { elementType: model.elementType } : {}),
     ...(shear !== undefined ? { shear } : {}),

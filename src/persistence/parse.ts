@@ -297,7 +297,15 @@ function norme(v: unknown, chemin: string): NormModel {
     gammaS: positif(o.gammaS, `${chemin}.gammaS`),
     alphaCc: positif(o.alphaCc, `${chemin}.alphaCc`),
     nBands: entierPositif(o.nBands, `${chemin}.nBands`),
+    ...(o.epsUdRatio !== undefined ? { epsUdRatio: rapportEpsUd(o.epsUdRatio, `${chemin}.epsUdRatio`) } : {}),
   };
+}
+
+/** eps_ud / eps_uk dans ]0 ; 1], §3.2.7(2) note 1. */
+function rapportEpsUd(v: unknown, chemin: string): number {
+  const r = positif(v, chemin);
+  if (r > 1) echec(chemin, `le rapport eps_ud / eps_uk ne peut depasser 1, recu ${r}`);
+  return r;
 }
 
 function beton(v: unknown, chemin: string): ConcreteModel {
@@ -307,7 +315,15 @@ function beton(v: unknown, chemin: string): ConcreteModel {
 
 function acier(v: unknown, chemin: string): SteelModel {
   const o = objet(v, chemin);
-  return { fyk: positif(o.fyk, `${chemin}.fyk`), Es: positif(o.Es, `${chemin}.Es`) };
+  const inclined = optionnel(o.inclined, `${chemin}.inclined`, (v, c) => {
+    const b = objet(v, c);
+    return { k: positif(b.k, `${c}.k`), epsUk: positif(b.epsUk, `${c}.epsUk`) };
+  });
+  return {
+    fyk: positif(o.fyk, `${chemin}.fyk`),
+    Es: positif(o.Es, `${chemin}.Es`),
+    ...(inclined !== undefined ? { inclined } : {}),
+  };
 }
 
 function sollicitation(v: unknown, chemin: string): ActionModel {
@@ -733,9 +749,16 @@ export function serializeModel(model: SectionModel): string {
       gammaS: model.norm.gammaS,
       alphaCc: model.norm.alphaCc,
       nBands: model.norm.nBands,
+      ...(model.norm.epsUdRatio !== undefined ? { epsUdRatio: model.norm.epsUdRatio } : {}),
     },
     concrete: { fck: model.concrete.fck },
-    steel: { fyk: model.steel.fyk, Es: model.steel.Es },
+    steel: {
+      fyk: model.steel.fyk,
+      Es: model.steel.Es,
+      ...(model.steel.inclined !== undefined
+        ? { inclined: { k: model.steel.inclined.k, epsUk: model.steel.inclined.epsUk } }
+        : {}),
+    },
     geometry: geometrieOrdonnee(model.geometry),
     reinforcement: ferraillageOrdonne(model.reinforcement),
     action: { N: model.action.N, My: model.action.My, Mz: model.action.Mz },

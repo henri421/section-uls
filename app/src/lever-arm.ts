@@ -48,8 +48,11 @@ export function effectiveDepth(section: Section, angle: number, offset: number):
 
 /** Etat de deformation ultime : pivot atteint et deformations aux fibres utiles. */
 export interface EtatUltime {
-  /** B : beton a eps_cu2 en fibre extreme ; C : section entierement comprimee. */
-  pivot: 'B' | 'C';
+  /**
+   * A : acier le plus tendu a eps_ud (branche inclinee seulement) ; B : beton a
+   * eps_cu2 en fibre extreme ; C : section entierement comprimee.
+   */
+  pivot: 'A' | 'B' | 'C';
   /** Raccourcissement de la fibre la plus comprimee (positif). */
   epsC: number;
   /** Deformation a la profondeur d : allongement positif, raccourcissement negatif. */
@@ -60,20 +63,43 @@ export interface EtatUltime {
  * Pivot et deformations, sur le champ de `ultimateStrainField` du noyau
  * (EN 1992-1-1 6.1(5), figure 6.1) : x <= h, pivot B (eps_cu2 en fibre
  * extreme) ; x > h, pivot C (eps_c2 a (1 − eps_c2/eps_cu2)·h de la fibre la
- * plus comprimee). Pas de pivot A : la loi de l'acier a un palier horizontal,
- * sans limite eps_ud.
+ * plus comprimee). Pivot A seulement avec `epsUd` (acier a branche inclinee,
+ * beton-ec2 v0.9.0) : x < x_AB = d eps_cu2 / (eps_cu2 + eps_ud), l'armature a
+ * la profondeur d est a eps_ud et le beton n'atteint pas eps_cu2 (x peut etre
+ * negatif, -Infinity en traction uniforme). Sans `epsUd`, palier horizontal :
+ * pas de pivot A.
  */
 export function etatUltime(
   x: number,
   d: number,
   h: number,
-  beton: { epsC2: number; epsCu2: number }
+  beton: { epsC2: number; epsCu2: number },
+  epsUd?: number | null
 ): EtatUltime {
   const { epsC2, epsCu2 } = beton;
+  if (epsUd != null && x < profondeurPivotA(d, epsCu2, epsUd)) {
+    const epsC = x === -Infinity ? -epsUd : (epsUd * x) / (d - x);
+    return { pivot: 'A', epsC, epsS: epsUd };
+  }
   if (x <= h) return { pivot: 'B', epsC: epsCu2, epsS: (epsCu2 * (d - x)) / x };
   const profondeurC = (1 - epsC2 / epsCu2) * h;
   const champ = (z: number) => (epsC2 * (x - z)) / (x - profondeurC);
   return { pivot: 'C', epsC: champ(0), epsS: -champ(d) };
+}
+
+/** x_AB = d eps_cu2 / (eps_cu2 + eps_ud) : frontiere des pivots A et B. */
+export function profondeurPivotA(d: number, epsCu2: number, epsUd: number): number {
+  return (d * epsCu2) / (epsCu2 + epsUd);
+}
+
+/**
+ * `z = d − 0,4·x` s'il a un sens, sinon null. Au pivot A, le beton n'est pas
+ * plastifie (eps_c < eps_cu2) : le bloc rectangulaire, et donc le 0,4x, ne
+ * s'appliquent pas. Seule la distance entre resultantes du noyau vaut alors.
+ */
+export function brasAbaque(d: number, x: number, epsCu2: number, epsUd?: number | null): number | null {
+  if (epsUd != null && x < profondeurPivotA(d, epsCu2, epsUd)) return null;
+  return simplifiedLeverArm(d, x);
 }
 
 /** `z = d − 0,4·x`, la formule des abaques. */

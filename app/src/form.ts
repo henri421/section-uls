@@ -48,6 +48,13 @@ export interface FreeRowInput {
 export interface FormState {
   name: string;
   fck: string; fyk: string; Es: string;
+  /**
+   * Loi de l'acier, §3.2.7(2) : palier horizontal b) (defaut) ou branche
+   * inclinee a). `k_acier` = f_t / f_y et `eps_uk` (en ‰) ne sont lus que pour
+   * la branche inclinee ; `r_eps_ud` = eps_ud / eps_uk, NDP de la note 1.
+   */
+  branche_acier: 'horizontale' | 'inclinee';
+  k_acier: string; eps_uk: string; r_eps_ud: string;
   gammaC: string; gammaS: string; alphaCc: string; nBands: string;
   /** Annexe nationale qui a prerempli gamma_c, gamma_s et alpha_cc (lot E). */
   annexe: AnnexeNationale;
@@ -267,6 +274,12 @@ export const MEYER_BRIDAGE_PAR_DEFAUT: MeyerBridage = 'exterieur';
 export const MEYER_KMODE_PAR_DEFAUT: MeyerModeK = 'lineaire';
 
 export class FormError extends Error {}
+
+/** k et eps_uk preremplis : acier B500B de classe B, EN 1992-1-1 annexe C, tableau C.1. */
+export const K_ACIER_DEFAUT = 1.08;
+export const EPS_UK_DEFAUT = 0.05;
+/** eps_ud / eps_uk recommande, §3.2.7(2) note 1. */
+export const R_EPS_UD_RECOMMANDE = 0.9;
 
 // --- Conversion chaine -> nombre, seul endroit ou une saisie est refusee ---
 
@@ -808,6 +821,15 @@ export function formToModel(form: FormState): SectionModel {
     gammaS !== deLAnnexe.gammaS.valeur ||
     alphaCc !== deLAnnexe.alphaCc.valeur ||
     nBands !== RECOMMANDE.nBands;
+  // Branche inclinee : k et eps_uk exiges, et le rapport r entre au profil. Au
+  // palier, ni l'un ni l'autre ne sont lus : un champ en cours de frappe ne
+  // bloque pas le calcul qu'il ne concerne pas.
+  const inclinee = form.branche_acier === 'inclinee';
+  const inclined = inclinee
+    ? { k: nombreRequis(form.k_acier, 'k = f_t / f_y'), epsUk: nombreRequis(form.eps_uk, 'eps_uk (‰)') / 1000 }
+    : undefined;
+  const epsUdRatio = inclinee ? nombreRequis(form.r_eps_ud, 'r = eps_ud / eps_uk') : undefined;
+  const profilPersonnalise = normPersonnalise || (epsUdRatio !== undefined && epsUdRatio !== R_EPS_UD_RECOMMANDE);
 
   let geometry: GeometryModel;
   switch (form.geometryKind) {
@@ -930,11 +952,16 @@ export function formToModel(form: FormState): SectionModel {
     engineVersion: ENGINE_VERSION,
     ...(nom !== '' ? { name: nom } : {}),
     norm: {
-      name: nomDuProfil(annexe, normPersonnalise),
+      name: nomDuProfil(annexe, profilPersonnalise),
       gammaC, gammaS, alphaCc, nBands,
+      ...(epsUdRatio !== undefined ? { epsUdRatio } : {}),
     },
     concrete: { fck: nombreRequis(form.fck, 'fck') },
-    steel: { fyk: nombreRequis(form.fyk, 'fyk'), Es: nombreRequis(form.Es, 'Es') },
+    steel: {
+      fyk: nombreRequis(form.fyk, 'fyk'),
+      Es: nombreRequis(form.Es, 'Es'),
+      ...(inclined !== undefined ? { inclined } : {}),
+    },
     geometry,
     reinforcement,
     action: {
@@ -990,6 +1017,12 @@ export function modelToForm(model: SectionModel): FormState {
     fck: texteDe(model.concrete.fck),
     fyk: texteDe(model.steel.fyk),
     Es: texteDe(model.steel.Es),
+    // Au palier, k et eps_uk restent preremplis (B500B, classe B) : choisir la
+    // branche inclinee ne demande alors aucune autre saisie.
+    branche_acier: model.steel.inclined !== undefined ? 'inclinee' : 'horizontale',
+    k_acier: texteDe(model.steel.inclined?.k ?? K_ACIER_DEFAUT),
+    eps_uk: texteDe(Number(((model.steel.inclined?.epsUk ?? EPS_UK_DEFAUT) * 1000).toPrecision(12))),
+    r_eps_ud: texteDe(model.norm.epsUdRatio ?? R_EPS_UD_RECOMMANDE),
     gammaC: texteDe(model.norm.gammaC),
     gammaS: texteDe(model.norm.gammaS),
     alphaCc: texteDe(model.norm.alphaCc),
