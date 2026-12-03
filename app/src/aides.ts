@@ -23,6 +23,9 @@ const AIDES: Record<string, [string, string]> = {
   fck: ['Résistance caractéristique du béton sur cylindre à 28 jours, en MPa. Par exemple 30 pour un C30/37.', 'Characteristic cylinder compressive strength of concrete at 28 days, in MPa. For example 30 for C30/37.'],
   fyk: ['Limite d’élasticité caractéristique de l’acier, en MPa. 500 en général.', 'Characteristic yield strength of the steel, in MPa. Generally 500.'],
   Es: ['Module d’élasticité de l’acier, en MPa. 200 000 en général.', 'Modulus of elasticity of the steel, in MPa. Generally 200 GPa.'],
+  branche_acier: ['Loi de calcul de l’acier (§3.2.7(2)) : palier horizontal sans limite d’allongement, ou branche inclinée jusqu’à f<sub>t</sub> = k·f<sub>y</sub>, limitée à ε<sub>ud</sub> (pivot A).', 'Design law of the steel (§3.2.7(2)): horizontal plateau with no strain limit, or inclined branch up to f<sub>t</sub> = k·f<sub>y</sub>, limited to ε<sub>ud</sub> (pivot A).'],
+  k_acier: ['Rapport k = f<sub>t</sub> / f<sub>y</sub> de l’acier, branche inclinée seulement. 1,08 pour un acier de classe B (annexe C).', 'Ratio k = f<sub>t</sub> / f<sub>y</sub> of the steel, inclined branch only. 1.08 for a class B steel (Annex C).'],
+  eps_uk: ['Allongement caractéristique sous charge maximale ε<sub>uk</sub>, en ‰, branche inclinée seulement. 50 ‰ pour un acier de classe B (annexe C).', 'Characteristic strain at maximum load ε<sub>uk</sub>, in ‰, inclined branch only. 50 ‰ for a class B steel (Annex C).'],
   // --- Geometrie ---
   geometryKind: ['Forme de la section : rectangle, polygone à sommets saisis, ou cercle.', 'Section shape: rectangle, polygon with typed vertices, or circle.'],
   width: ['Largeur de la section, en mm.', 'Section width, in mm.'],
@@ -101,6 +104,7 @@ const AIDES: Record<string, [string, string]> = {
   gammaC: ['Coefficient partiel de sécurité du béton, 1,5 en valeur recommandée.', 'Partial safety factor for concrete, 1.5 as recommended.'],
   gammaS: ['Coefficient partiel de sécurité de l’acier, 1,15 en valeur recommandée.', 'Partial safety factor for steel, 1.15 as recommended.'],
   alphaCc: ['Effet à long terme sur la résistance du béton : 1 en valeur recommandée, 0,85 dans certaines annexes.', 'Long-term effect on the concrete strength: 1 as recommended, 0.85 in some national annexes.'],
+  r_eps_ud: ['Rapport ε<sub>ud</sub> / ε<sub>uk</sub> qui fixe l’allongement limite de calcul de la branche inclinée (§3.2.7(2) note 1), 0,9 en valeur recommandée. Sans effet sur le palier horizontal.', 'Ratio ε<sub>ud</sub> / ε<sub>uk</sub> that sets the design strain limit of the inclined branch (§3.2.7(2) note 1), 0.9 as recommended. No effect on the horizontal plateau.'],
   nBands: ['Nombre de bandes de l’intégration numérique de la section. Plus il est grand, plus le résultat est précis et plus le calcul est lent.', 'Number of strips used for the numerical integration of the section. More strips give a more accurate but slower calculation.'],
   // --- Disposition ---
   peauCount: ['Nombre de barres de peau par face.', 'Number of skin bars per face.'],
